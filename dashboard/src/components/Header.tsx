@@ -4,8 +4,6 @@ import type { AxisScale } from './IndicatorChart'
 
 interface HeaderProps {
   meta: DashboardMeta
-  countryCount: number
-  indicatorCount: number
   theme: 'light' | 'dark'
   scale: AxisScale
   onToggleTheme: () => void
@@ -14,8 +12,6 @@ interface HeaderProps {
 
 export function Header({
   meta,
-  countryCount,
-  indicatorCount,
   theme,
   scale,
   onToggleTheme,
@@ -27,17 +23,7 @@ export function Header({
     <header className="sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="chip border-accent/25 bg-accent-soft text-accent">
-              World Bank · {meta.source_name}
-            </span>
-            <span className="chip">
-              {meta.period_start}–{meta.period_end}
-            </span>
-            <span className="chip">{countryCount} economies</span>
-            <span className="chip">{indicatorCount} indicators</span>
-          </div>
-          <h1 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
             {meta.title}
           </h1>
           <p className="mt-1 max-w-3xl text-xs leading-relaxed text-ink-muted sm:text-sm">

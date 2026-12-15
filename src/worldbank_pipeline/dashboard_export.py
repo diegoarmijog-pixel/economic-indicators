@@ -46,8 +46,9 @@ DISPLAY_INDICATORS: dict[str, dict[str, str]] = {
         "unit_short": "t CO₂e / capita",
         "format": "decimal_one",
         "description": (
-            "Carbon dioxide emissions excluding LULUCF per capita, AR5 conversion, "
-            "tonnes of CO₂ equivalent."
+            "Carbon dioxide emissions excluding LULUCF (Land Use, Land-Use Change, and "
+            "Forestry — emissions and removals from forests, soils, and land conversion) "
+            "per capita, AR5 conversion, tonnes of CO₂ equivalent."
         ),
     },
     "EG.USE.ELEC.KH.PC": {

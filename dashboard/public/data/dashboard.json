@@ -48,7 +48,7 @@
       "unit": "t CO₂e per capita",
       "unit_short": "t CO₂e / capita",
       "format": "decimal_one",
-      "description": "Carbon dioxide emissions excluding LULUCF per capita, AR5 conversion, tonnes of CO₂ equivalent.",
+      "description": "Carbon dioxide emissions excluding LULUCF (Land Use, Land-Use Change, and Forestry — emissions and removals from forests, soils, and land conversion) per capita, AR5 conversion, tonnes of CO₂ equivalent.",
       "source_name": "World Development Indicators",
       "first_year": 2000,
       "last_year": 2025

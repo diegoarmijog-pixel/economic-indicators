@@ -69,8 +69,6 @@ export default function App() {
       {state.status === 'ready' && (
         <Header
           meta={state.data.meta}
-          countryCount={state.data.countries.length}
-          indicatorCount={state.data.indicators.length}
           theme={theme}
           scale={scale}
           onToggleTheme={toggleTheme}
@@ -109,9 +107,7 @@ export default function App() {
             <section className="mt-8 flex flex-col gap-3 border-t border-line pt-5 text-[11px] leading-relaxed text-ink-subtle sm:flex-row sm:items-start sm:justify-between">
               <p className="max-w-2xl">
                 {state.data.meta.country_basis} Missing observations are shown as line gaps and grey
-                dashes in the tables; values are never interpolated, zero-filled or converted. Units
-                are taken from the indicator definitions because the API returns no unit metadata for
-                these series.
+                dashes in the tables; values are never interpolated, zero-filled or converted.
               </p>
               <div className="shrink-0 space-y-1 sm:text-right">
                 <p>
