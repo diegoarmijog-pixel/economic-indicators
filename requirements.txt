@@ -1,0 +1,9 @@
+duckdb==2.0.1  # optional inspection dependency; core pipeline does not import it
+httpx==0.29.0
+pandas==3.1.2
+pyarrow==26.0.1
+pydantic==2.14.4
+PyYAML==6.0.5
+tenacity==9.2.1
+pytest==9.2.0
+ruff==0.17.7

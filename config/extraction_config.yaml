@@ -1,0 +1,76 @@
+# World Bank Indicators API v2 extraction configuration.
+# Edit this file to change the extraction scope; no Python changes are required.
+
+api:
+  base_url: "https://api.worldbank.org/v2"
+  response_format: "json"
+  per_page: 1000
+  timeout_seconds: 30
+  max_retries: 5
+  retry_backoff_seconds: 1
+  max_concurrent_requests: 3
+  request_delay_seconds: 0.2
+  max_url_length: 2000
+
+extraction:
+  # Top 10 economies by nominal GDP (World Bank, frozen at extraction time).
+  # Ordered by GDP descending so downstream consumers can preserve ranking.
+  countries:
+    - USA
+    - CHN
+    - DEU
+    - JPN
+    - IND
+    - GBR
+    - FRA
+    - ITA
+    - CAN
+    - BRA
+
+  # Set to true only when you deliberately want every country/entity returned by
+  # the /country catalog. When true, the countries list must be empty.
+  all_entities: false
+
+  # When true, retain World Bank aggregates (for example, regions or income groups).
+  # When false, exclude non-country aggregate entities from the country-level output.
+  include_aggregates: false
+
+  start_period: "2000"
+  end_period: "2025"
+
+  # Optional. If omitted, use the period selection above and the API's normal behavior.
+  # Do not send the API frequency parameter unless the selected query mode supports it.
+  requested_frequency: null
+
+  indicators:
+    - "NY.GDP.MKTP.CD"
+    - "SP.POP.TOTL"
+    # The README's illustrative EN.ATM.CO2E.PC is archived in the live API and returns
+    # API error 175 (indicator not found). This is the current WDI equivalent.
+    - "EN.GHG.CO2.PC.CE.AR5"
+    - "EG.USE.ELEC.KH.PC"
+
+  # Optional source restriction. If null, resolve source IDs from indicator metadata.
+  source_ids: null
+
+  include_footnotes: true
+
+  # API documentation caps multi-indicator requests at 60; values above 60 are rejected.
+  max_indicators_per_request: 60
+
+storage:
+  raw_format: "json"
+  processed_format: "parquet"
+  export_csv: true
+  overwrite_raw: false
+  # Partitioning is not enabled in this implementation; leave this as null.
+  partition_processed_by: null
+
+quality:
+  fail_on_unmapped_indicator: true
+  fail_on_unmapped_entity: true
+  fail_on_unexpected_duplicates: true
+  warn_on_missing_values: true
+
+logging:
+  level: "INFO"

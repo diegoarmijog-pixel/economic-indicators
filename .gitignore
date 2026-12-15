@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+
+# Virtual environments and local secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Generated pipeline artifacts
+data/raw/
+data/processed/
+data/exports/
+data/manifests/
+logs/
+reports/
+
+# Dashboard frontend
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+dashboard/.vite/
+*.tsbuildinfo
+
+# Test/browser artifacts
+*.log
+test-results/
+playwright-report/
+
+# The dashboard payload IS published so GitHub Pages can serve the site without
+# running the pipeline in CI. Everything else under data/ stays out of the repo.
+!dashboard/public/data/dashboard.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

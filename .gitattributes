@@ -1,0 +1,12 @@
+# Normalize text files to LF in the repository; binaries are stored untouched.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.parquet binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,44 @@
+# Small pilot configuration: 2 countries, 2 indicators and a short period.
+
+api:
+  base_url: "https://api.worldbank.org/v2"
+  response_format: "json"
+  per_page: 1000
+  timeout_seconds: 30
+  max_retries: 5
+  retry_backoff_seconds: 1
+  max_concurrent_requests: 3
+  request_delay_seconds: 0.2
+  max_url_length: 2000
+
+extraction:
+  countries:
+    - CHL
+    - ARG
+  all_entities: false
+  include_aggregates: false
+  start_period: "2018"
+  end_period: "2023"
+  requested_frequency: null
+  indicators:
+    - "NY.GDP.MKTP.CD"
+    - "SP.POP.TOTL"
+  source_ids: null
+  include_footnotes: true
+  max_indicators_per_request: 60
+
+storage:
+  raw_format: "json"
+  processed_format: "parquet"
+  export_csv: true
+  overwrite_raw: false
+  partition_processed_by: null
+
+quality:
+  fail_on_unmapped_indicator: true
+  fail_on_unmapped_entity: true
+  fail_on_unexpected_duplicates: true
+  warn_on_missing_values: true
+
+logging:
+  level: "INFO"
