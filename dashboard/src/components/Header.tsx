@@ -27,8 +27,8 @@ export function Header({
             {meta.title}
           </h1>
           <p className="mt-1 max-w-3xl text-xs leading-relaxed text-ink-muted sm:text-sm">
-            {meta.subtitle} · GDP, population, CO₂ emissions and electricity use per capita,{' '}
-            {meta.period_start}–{meta.period_end}.
+            {meta.subtitle} · GDP, population, CO₂ emissions and electricity use per capita
+            starting from {meta.period_start}.
           </p>
         </div>
 
