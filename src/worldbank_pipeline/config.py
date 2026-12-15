@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -99,9 +100,19 @@ class ExtractionConfig(BaseModel):
             raise ValueError("extraction.source_ids must contain positive integers")
         return cleaned
 
-    @field_validator("start_period", "end_period")
+    @field_validator("start_period")
     @classmethod
-    def _validate_period(cls, value: str) -> str:
+    def _validate_start_period(cls, value: str) -> str:
+        try:
+            return normalize_period(value)
+        except ValueError as exc:
+            raise ValueError(f"Invalid period {value!r}: {exc}") from exc
+
+    @field_validator("end_period")
+    @classmethod
+    def _validate_end_period(cls, value: str) -> str:
+        if str(value).strip().lower() == "current":
+            return str(datetime.now(UTC).year)
         try:
             return normalize_period(value)
         except ValueError as exc:

@@ -36,7 +36,8 @@ extraction:
   include_aggregates: false
 
   start_period: "2000"
-  end_period: "2025"
+  # Use "current" to automatically track the current UTC year on scheduled runs.
+  end_period: "current"
 
   # Optional. If omitted, use the period selection above and the API's normal behavior.
   # Do not send the API frequency parameter unless the selected query mode supports it.
