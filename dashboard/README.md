@@ -21,17 +21,15 @@ interpolating or zero-filling.
 
 ## Commands
 
-Node 24 is installed on Windows. From WSL, route npm through `cmd.exe`; from
-PowerShell, call npm directly.
-
 ```bash
 npm install
-cmd.exe /c "npm run dev"      # http://127.0.0.1:5173
-cmd.exe /c "npm run build"    # static bundle in dist/
-cmd.exe /c "npm run preview"  # serve dist/ on http://127.0.0.1:4173
+npm run dev        # http://127.0.0.1:5173
+npm run build      # static bundle in dist/
+npm run preview    # serve dist/ on http://127.0.0.1:4173
 ```
 
-`npm run build` runs `tsc --noEmit` first.
+If calling Windows Node from WSL, prefix commands with `cmd.exe /c` (e.g.
+`cmd.exe /c "npm run dev"`). `npm run build` runs `tsc --noEmit` first.
 
 ## Checks
 

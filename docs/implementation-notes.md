@@ -36,9 +36,9 @@ The project lives at the repository root (no nested `worldbank-data-pipeline/` d
 Tested with Python 3.14.4; the project requires Python 3.12+.
 
 ```bash
-cd /mnt/c/users/diego/projects/economic-indicators
+cd economic-indicators
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\activate
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 
@@ -91,7 +91,7 @@ CLI exit codes:
 ### 15.3 Configuration reference
 
 - `api`: `base_url` (must be API v2), `response_format` (`json` only), `per_page` (1–1000), `timeout_seconds`, `max_retries` (0–10), `retry_backoff_seconds`, `max_concurrent_requests` (1–10), `request_delay_seconds`, `max_url_length` (200–8000).
-- `extraction`: `countries` (World Bank entity codes; ISO2/ISO3 aliases are also resolved), `all_entities` (must be true explicitly to select every country in metadata; `countries` must then be empty), `include_aggregates`, `start_period`, `end_period`, `requested_frequency` (not sent unless configured), `indicators`, `source_ids` (null resolves sources from indicator metadata), `include_footnotes`, `max_indicators_per_request` (1–60, default 60).
+- `extraction`: `countries` (World Bank entity codes; ISO2/ISO3 aliases are also resolved), `all_entities` (must be true explicitly to select every country in metadata; `countries` must then be empty), `include_aggregates`, `start_period`, `end_period` (accepts a period string or `"current"` to track the current UTC year), `requested_frequency` (not sent unless configured), `indicators`, `source_ids` (null resolves sources from indicator metadata), `include_footnotes`, `max_indicators_per_request` (1–60, default 60).
 - `storage`: `raw_format` (`json`), `processed_format` (`parquet`), `export_csv`, `overwrite_raw` (false keeps existing raw files immutable for a run ID), `partition_processed_by` (must remain null; partitioning is not implemented and non-null values are rejected).
 - `quality`: `fail_on_unmapped_indicator`, `fail_on_unmapped_entity`, `fail_on_unexpected_duplicates`, `warn_on_missing_values`.
 - `logging`: `level` (`DEBUG`/`INFO`/`WARNING`/`ERROR`/`CRITICAL`). Logs go to console and JSON-lines `logs/pipeline.log`.
@@ -126,14 +126,14 @@ Default suite result: **126 passed, 1 skipped**. Mocked tests cover URL construc
 
 ### 15.6 Design decisions and deviations
 
-- **Archived illustrative indicator:** The README example `EN.ATM.CO2E.PC` is archived in the live API and returns API error 175 (indicator not found). The checked-in configurations use the current WDI equivalent `EN.GHG.CO2.PC.CE.AR5` instead, and this deviation is documented in the YAML comments.
+- **Archived illustrative indicator:** The original specification example `EN.ATM.CO2E.PC` (`docs/specification.md`) is archived in the live API and returns API error 175 (indicator not found). The checked-in configurations use the current WDI equivalent `EN.GHG.CO2.PC.CE.AR5` instead, and this deviation is documented in the YAML comments.
 - **Source context:** Multi-indicator observation responses can report `sourceid: null`; the pipeline retains the planned `source_id` with each observation and validates it against indicator metadata.
 - **Raw preservation on failure:** Each fetched page is archived as soon as it is parsed. Records from a request that later fails are discarded from processing, and a partial run preserves previous published rows for failed/out-of-scope scopes. A fully successful run publishes the current configured scope and reports inserted/changed/unchanged/removed keys.
 - **Observation units:** `unit` uses indicator metadata when non-empty, otherwise the response `unit`; `response_unit` retains the raw response value. Empty values remain null, never invented.
 - **Safe duplicate handling:** Identical duplicate observation keys are collapsed with counts; conflicting keys fail by default or warn and keep the first row when `fail_on_unexpected_duplicates` is false.
 - **Supported period forms:** `YYYY`, `YYYYQ#` and `YYYYM##`; other strings are preserved verbatim with `year=null` and flagged by validation.
-- **Scheduling:** Refreshes are intended to be triggered externally (for example cron); `partition_processed_by` is intentionally unsupported.
-- **Dashboard added after extraction:** Section 12 describes the dashboard as out of scope for the extraction project. At the user's request, a read-only static dashboard (`dashboard/`, section 15.8) was added afterwards. It consumes the published JSON export only; the extraction pipeline does not import any frontend code and its outputs are unchanged.
+- **Scheduling:** Weekly refreshes run via `.github/workflows/refresh-data.yml` (Mondays 06:00 UTC, plus manual dispatch); `partition_processed_by` is intentionally unsupported.
+- **Dashboard added after extraction:** Section 12 describes the dashboard as out of scope for the extraction project. At the user's request, a read-only static dashboard (`dashboard/`, section 15.9) was added afterwards. It consumes the published JSON export only; the extraction pipeline does not import any frontend code and its outputs are unchanged.
 ### 15.7 Actual live run results (2026-12-15)
 
 **Pilot run** — `python -m worldbank_pipeline run --config config/pilot_config.yaml`:
@@ -173,14 +173,14 @@ Default suite result: **126 passed, 1 skipped**. Mocked tests cover URL construc
 - Validation: all checks PASS except one `missing_observations` `WARN` (12 of 1,040 rows, 1.15%). The nulls are the entire 2025 CO₂ series (all 10 countries) plus 2025 electricity use for `CHN` and `IND`; charts therefore stop at 2024 for those series rather than extrapolating.
 - Merge versus the previous five-country dataset: inserted 936, changed 0, unchanged 104, removed 416 (the four countries no longer in scope).
 - Manifest: `data/manifests/2026-12-15T172322Z_eccda9c3.json`; report: `reports/extraction_report_2026-12-15T172322Z_eccda9c3.txt`. `data/manifests/latest.json` points to this run.
-- Dashboard payload: `python -m worldbank_pipeline export-dashboard` wrote `dashboard/public/data/dashboard.json` (47,990 bytes; 4 indicators × 10 countries × 26 years, nulls preserved).
+- Dashboard payload: `python -m worldbank_pipeline export-dashboard` wrote `dashboard/public/data/dashboard.json` (47,990 bytes at initial export; 48,100 bytes after the LULUCF description update in commit `73afbb8`; 4 indicators × 10 countries × 26 years, nulls preserved).
 
 ### 15.8 Known limitations and unresolved issues
 
 - The live API exhibited intermittent transport stalls during observation requests; retries recovered in both live runs, but runtime can vary significantly with network conditions. `timeout_seconds`, `max_retries` and backoff are configurable.
 - Indicator metadata returned empty unit strings for the selected indicators, so the `unit` column is null for this run; no unit is fabricated. Non-empty metadata units or response units are preserved when available.
 - The archived `EN.ATM.CO2E.PC` code could not be extracted from the live API; the current equivalent `EN.GHG.CO2.PC.CE.AR5` is used. Other archived/source-57 indicators would need equivalent live validation before adding them.
-- Partitioned Parquet and automated scheduling are intentionally out of scope. The dashboard (section 15.9) is a read-only consumer of the published export and does not change the pipeline contract.
+- Partitioned Parquet is intentionally unsupported (`storage.partition_processed_by` must remain `null`). Automated weekly refreshes run via `.github/workflows/refresh-data.yml`, and the dashboard (section 15.9) is a read-only consumer of the published export that does not change the pipeline contract.
 - Period parsing covers `YYYY`, `YYYYQ#` and `YYYYM##`; other API period forms would be preserved but flagged. The live run contained only annual periods.
 - `validate` can only check dataset-level quality with the currently supplied configuration; it does not re-fetch raw responses. A warning is recorded if the current configuration hash differs from the latest run manifest.
 
@@ -222,19 +222,19 @@ Payload shape (`dashboard.json`, ~48 KB for the current run):
 
 **Units.** The API returns empty `unit` values for all four indicators, so the Y-axis unit comes from an explicit presentation mapping in `dashboard_export.py` (`current US$`, `people`, `t CO₂e per capita`, `kWh per capita`), matching the indicator names. This mapping is documentation-level only: no value is converted or scaled, and adding a new indicator without a display entry fails the export with a clear error.
 
-**Run it** (Node 24 is installed on Windows; from WSL call npm through `cmd.exe`, from PowerShell use npm directly):
+**Run it** (from WSL using Windows Node, prefix `npm` commands with `cmd.exe /c`):
 
 ```bash
 python main.py run --config config/extraction_config.yaml
 python main.py export-dashboard
 
 cd dashboard && npm install
-cmd.exe /c "npm run dev"        # http://127.0.0.1:5173
-cmd.exe /c "npm run build"      # static bundle in dashboard/dist
-cmd.exe /c "npm run preview"    # serve the built bundle on :4173
-cmd.exe /c "npm run smoke"      # Playwright checks against the preview server
+npm run dev        # http://127.0.0.1:5173
+npm run build      # static bundle in dashboard/dist
+npm run preview    # serve the built bundle on :4173
+npm run smoke      # Playwright checks against the preview server
 ```
 
-**Verification.** `npm run typecheck` passes under strict TypeScript; `npm test` runs 12 Vitest cases (formatting, null handling, axis ticks); `npm run build` emits ~19 kB CSS and a ~647 kB JS bundle (190 kB gzip, mostly Recharts); `npm run smoke` verifies four charts with ten series each, legend toggling and persistence, the 26-row data table, log scale, tooltip contents, theme switching, mobile layout without horizontal overflow, and zero console errors.
+**Verification.** `npm run typecheck` passes under strict TypeScript; `npm test` runs 12 Vitest cases (formatting, null handling, axis ticks); `npm run build` emits ~23 kB CSS and a ~649 kB JS bundle (191 kB gzip, mostly Recharts); `npm run smoke` verifies four charts with ten series each, legend toggling and persistence, the 26-row data table, log scale, tooltip contents, theme switching, mobile layout without horizontal overflow, and zero console errors. GitHub Actions CI (`.github/workflows/ci.yml`) runs Ruff lint/format and `pytest` on Python 3.12, plus `typecheck`, `test`, and `build` on Node 24.
 
-**Known limitations.** The dashboard is a static snapshot: it reflects the last extraction and export, not live API data. The ten-country set is frozen at extraction time. Units are declared rather than returned by the API. The 2025 CO₂ values are missing for all ten countries and 2025 electricity for China and India, so those series visibly end in 2024. Only annual periods are charted. The bundle is not route-split (single page, no router).
+**Known limitations.** The dashboard is a static snapshot: it reflects the last extraction and export, not live API data (refreshed weekly by `.github/workflows/refresh-data.yml`). The ten-country set is frozen at extraction time. Units are declared rather than returned by the API. As of the `2026-12-15` snapshot (`source_last_updated: 2026-11-11`), the 2025 CO₂ values are missing for all ten countries and 2025 electricity for China and India, so those series visibly end in 2024. Only annual periods are charted. The bundle is not route-split (single page, no router).

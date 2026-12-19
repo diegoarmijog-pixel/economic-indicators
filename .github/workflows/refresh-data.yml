@@ -60,13 +60,15 @@ jobs:
           git push
           gh workflow run pages.yml
 
-      - name: Upload run reports
+      - name: Upload run artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: extraction-reports-${{ github.run_id }}
+          name: extraction-artifacts-${{ github.run_id }}
           path: |
             reports/
             data/manifests/
+            data/processed/
+            data/exports/
           if-no-files-found: ignore
           retention-days: 30

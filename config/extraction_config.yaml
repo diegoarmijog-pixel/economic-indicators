@@ -46,7 +46,7 @@ extraction:
   indicators:
     - "NY.GDP.MKTP.CD"
     - "SP.POP.TOTL"
-    # The README's illustrative EN.ATM.CO2E.PC is archived in the live API and returns
+    # The original specification's illustrative EN.ATM.CO2E.PC is archived in the live API and returns
     # API error 175 (indicator not found). This is the current WDI equivalent.
     - "EN.GHG.CO2.PC.CE.AR5"
     - "EG.USE.ELEC.KH.PC"
